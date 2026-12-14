@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { fetchAllTransactions } from '../lib/transactions';
 import { supabase, Transaction, IncomeSource, ExpenseSector } from '../lib/supabase';
 import { useAuth } from '../hooks/useAuth';
 import { formatCurrency, formatDate, groupBy } from '../utils/helpers';
@@ -73,29 +74,34 @@ export default function TransactionsPage() {
       setIncomeSources(sources || []);
       setExpenseSectors(sectors || []);
 
-      let query = supabase
-        .from('transactions')
-        .select('*')
-        .order('transaction_date', { ascending: false });
+const now = new Date();
 
-      // Apply date filter
-      const now = new Date();
-      if (filters.dateRange === 'this_month') {
-        const start = startOfMonth(now);
-        const end = endOfMonth(now);
-        query = query.gte('transaction_date', format(start, 'yyyy-MM-dd')).lte('transaction_date', format(end, 'yyyy-MM-dd'));
-      } else if (filters.dateRange === 'last_month') {
-        const lastMonth = subMonths(now, 1);
-        const start = startOfMonth(lastMonth);
-        const end = endOfMonth(lastMonth);
-        query = query.gte('transaction_date', format(start, 'yyyy-MM-dd')).lte('transaction_date', format(end, 'yyyy-MM-dd'));
-      } else if (filters.dateRange === 'last_3_months') {
-        const start = startOfMonth(subMonths(now, 2));
-        query = query.gte('transaction_date', format(start, 'yyyy-MM-dd'));
-      }
+let txs = await fetchAllTransactions((query) => {
+  if (filters.dateRange === 'this_month') {
+    const start = startOfMonth(now);
+    const end = endOfMonth(now);
 
-      const { data: txData } = await query;
-      let txs = txData || [];
+    return query
+      .gte('transaction_date', format(start, 'yyyy-MM-dd'))
+      .lte('transaction_date', format(end, 'yyyy-MM-dd'));
+
+  } else if (filters.dateRange === 'last_month') {
+    const lastMonth = subMonths(now, 1);
+    const start = startOfMonth(lastMonth);
+    const end = endOfMonth(lastMonth);
+
+    return query
+      .gte('transaction_date', format(start, 'yyyy-MM-dd'))
+      .lte('transaction_date', format(end, 'yyyy-MM-dd'));
+
+  } else if (filters.dateRange === 'last_3_months') {
+    const start = startOfMonth(subMonths(now, 2));
+
+    return query.gte('transaction_date', format(start, 'yyyy-MM-dd'));
+  }
+
+  return query;
+});
 
       // Apply type filter
       if (filters.type !== 'all') {
