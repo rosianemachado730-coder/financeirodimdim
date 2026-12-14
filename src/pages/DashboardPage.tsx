@@ -96,13 +96,12 @@ const [
 
       if (sourcesError) console.error('[DASHBOARD] Sources error:', sourcesError);
       if (sectorsError) console.error('[DASHBOARD] Sectors error:', sectorsError);
-      if (txError) console.error('[DASHBOARD] Transactions error:', txError);
       if (billsError) console.error('[DASHBOARD] Bills error:', billsError);
       if (goalsError) console.error('[DASHBOARD] Goals error:', goalsError);
 
       const sources = sourcesData || [];
       const sectors = sectorsData || [];
-      const txs = transactionsData || [];
+      const txs = transactionsData;
       const bills = billsData || [];
       const goalData = goalsData || [];
 
