@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase, ExpenseSector, Transaction } from '../lib/supabase';
+import { fetchAllTransactions } from '../lib/transactions';
 import { useAuth } from '../hooks/useAuth';
 import { formatCurrency, formatDate } from '../utils/helpers';
 import {
@@ -55,13 +56,13 @@ export default function ExpenseSectorsPage() {
 
   const fetchData = async () => {
     try {
-      const [{ data: sectorsData }, { data: transactionsData }] = await Promise.all([
-        supabase.from('expense_sectors').select('*').is('archived_at', null),
-        supabase.from('transactions').select('*').order('transaction_date', { ascending: false }),
-      ]);
+const [{ data: sectorsData }, transactionsData] = await Promise.all([
+  supabase.from('expense_sectors').select('*').is('archived_at', null),
+  fetchAllTransactions(),
+]);
 
-      const sectors = sectorsData || [];
-      const transactions = transactionsData || [];
+const sectors = sectorsData || [];
+const transactions = transactionsData;
 
       // Calculate sector balances correctly
       // IMPORTANT: A transfer from source -> sector creates TWO records:
