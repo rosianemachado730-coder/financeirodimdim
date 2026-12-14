@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { fetchAllTransactions } from '../lib/transactions';
 import { supabase, IncomeSource, ExpenseSector, Transaction, RecurringBill, FinancialGoal } from '../lib/supabase';
 import { useAuth } from '../hooks/useAuth';
 import { formatCurrency, formatDate, calculatePercentage, sumBy } from '../utils/helpers';
@@ -79,19 +80,19 @@ export default function DashboardPage() {
       const monthStart = startOfMonth(now);
       const monthEnd = endOfMonth(now);
 
-      const [
-        { data: sourcesData, error: sourcesError },
-        { data: sectorsData, error: sectorsError },
-        { data: transactionsData, error: txError },
-        { data: billsData, error: billsError },
-        { data: goalsData, error: goalsError },
-      ] = await Promise.all([
-        supabase.from('income_sources').select('*').is('archived_at', null),
-        supabase.from('expense_sectors').select('*').is('archived_at', null),
-        supabase.from('transactions').select('*').order('transaction_date', { ascending: false }),
-        supabase.from('recurring_bills').select('*').eq('is_active', true),
-        supabase.from('financial_goals').select('*').is('archived_at', null).is('completed_at', null),
-      ]);
+const [
+  { data: sourcesData, error: sourcesError },
+  { data: sectorsData, error: sectorsError },
+  transactionsData,
+  { data: billsData, error: billsError },
+  { data: goalsData, error: goalsError },
+] = await Promise.all([
+  supabase.from('income_sources').select('*').is('archived_at', null),
+  supabase.from('expense_sectors').select('*').is('archived_at', null),
+  fetchAllTransactions(),
+  supabase.from('recurring_bills').select('*').eq('is_active', true),
+  supabase.from('financial_goals').select('*').is('archived_at', null).is('completed_at', null),
+]);
 
       if (sourcesError) console.error('[DASHBOARD] Sources error:', sourcesError);
       if (sectorsError) console.error('[DASHBOARD] Sectors error:', sectorsError);
