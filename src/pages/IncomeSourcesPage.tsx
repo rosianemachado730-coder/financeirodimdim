@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase, IncomeSource, Transaction } from '../lib/supabase';
+import { fetchAllTransactions } from '../lib/transactions';
 import { useAuth } from '../hooks/useAuth';
 import { formatCurrency, formatDate } from '../utils/helpers';
 import {
@@ -65,15 +66,15 @@ export default function IncomeSourcesPage() {
 
   const fetchData = async () => {
     try {
-      const [{ data: sourcesData }, { data: transactionsData }, { data: sectorsData }] = await Promise.all([
-        supabase.from('income_sources').select('*').is('archived_at', null),
-        supabase.from('transactions').select('*').order('transaction_date', { ascending: false }),
-        supabase.from('expense_sectors').select('id, name').is('archived_at', null),
-      ]);
+const [{ data: sourcesData }, transactionsData, { data: sectorsData }] = await Promise.all([
+  supabase.from('income_sources').select('*').is('archived_at', null),
+  fetchAllTransactions(),
+  supabase.from('expense_sectors').select('id, name').is('archived_at', null),
+]);
 
-      const sources = sourcesData || [];
-      const transactions = transactionsData || [];
-      setExpenseSectors(sectorsData || []);
+const sources = sourcesData || [];
+const transactions = transactionsData;
+setExpenseSectors(sectorsData || []);
 
       // Calculate source balances correctly
       // INCOME adds to source
