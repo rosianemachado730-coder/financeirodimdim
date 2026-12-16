@@ -2,7 +2,8 @@ import { format, formatDistanceToNow, parseISO, isAfter, isBefore, addDays, star
 import { ptBR } from 'date-fns/locale';
 
 export function roundCurrency(value: number): number {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
+  const rounded = Math.round((value + Number.EPSILON) * 100) / 100;
+  return rounded === 0 ? 0 : rounded;
 }
 
 export function formatCurrency(value: number): string {
