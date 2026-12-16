@@ -1,11 +1,15 @@
 import { format, formatDistanceToNow, parseISO, isAfter, isBefore, addDays, startOfMonth, endOfMonth, startOfYear, endOfYear, subMonths, subYears } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
+export function roundCurrency(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
 export function formatCurrency(value: number): string {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
-  }).format(value);
+  }).format(roundCurrency(value));
 }
 
 export function formatDate(date: string | Date, formatStr: string = 'dd/MM/yyyy'): string {
