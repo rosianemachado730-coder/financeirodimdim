@@ -239,11 +239,6 @@ case 'transfer_dest':
       return;
     }
 
-    if (amount > transferFrom.balance) {
-      setError('Saldo insuficiente');
-      return;
-    }
-
     setSubmitting(true);
     setError(null);
 
